@@ -1,8 +1,10 @@
-# Dependabot keeps every pinned version current: the image's base image (Dockerfile) and GitHub Actions.
+# Dependabot keeps every pinned version current: the image's base image (Dockerfile), GitHub Actions, and the
+# pre-commit hook's revision (.pre-commit-config.yaml).
 #
 # Each ecosystem gets one PR a week grouping its minor and patch updates. workflows/dependabot-auto-merge.yml has GitHub
-# merge the base image's patch updates, and security updates, once CI's image checks pass. A merge to master publishes
-# the image as ghcr.io/regulad/http-docker-cron:latest, which the doppelganger stack runs. These wait for a person:
+# merge the base image's and the pre-commit hook's patch updates, and security updates, once CI's image checks pass. A
+# merge to master publishes the image as ghcr.io/regulad/http-docker-cron:latest, which the doppelganger stack runs.
+# These wait for a person:
 # - the base image's minor updates, each a new Alpine release branch (the workflow says why);
 # - the actions group, since workflow changes get a review;
 # - major updates, which come as PRs of their own.
@@ -36,4 +38,19 @@ updates:
       default-days: 14
     groups:
       actions:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+      timezone: "America/New_York"
+    cooldown:
+      default-days: 14
+    # The shared settings (regulad/.github) delete any label they don't list.
+    labels: ["dependencies"]
+    groups:
+      pre-commit:
         update-types: ["minor", "patch"]
